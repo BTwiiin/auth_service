@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: auth_pass
+      POSTGRES_DB: auth_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  auth-service:
+    build: .
+    command: ['npm', 'run', 'start:prod']
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgres://auth_user:auth_pass@db:5432/auth_db
+      APP_BASE_URL: http://localhost:3000
+      PORT: 3000
+    ports:
+      - '3000:3000'
+
+volumes:
+  db_data:
