@@ -9,6 +9,8 @@ import { User } from 'src/users/user.entity';
 import { EmailService } from 'src/email/email.interface';
 import { EMAIL_SERVICE } from 'src/email/email.constants';
 import { ConfigService } from '@nestjs/config';
+import { AuthProviderType } from 'src/providers/provider.entity';
+import { ProvidersService } from 'src/providers/providers.service';
 
 @Injectable()
 export class AuthService {
@@ -17,6 +19,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly tokensService: TokensService,
     private readonly configService: ConfigService,
+    private readonly providersService: ProvidersService,
 
     @Inject(EMAIL_SERVICE)
     private readonly emailService: EmailService,
@@ -29,6 +32,16 @@ export class AuthService {
       role: user.role,
       tokenVersion: user.tokenVersion,
     };
+  }
+
+  private async issueTokensForUser(user: User) {
+    const payload = this.buildAccessPayload(user);
+    const accessToken = await this.jwtService.signAsync(payload, {
+      expiresIn: '15m',
+    });
+    const refreshToken = await this.tokensService.createRefreshToken(user);
+
+    return { accessToken, refreshToken };
   }
 
   async login({ email, password }: LoginDto) {
@@ -57,6 +70,7 @@ export class AuthService {
         id: user.id,
         email: user.email,
         role: user.role,
+        name: user.name,
         isEmailVerified: user.isEmailVerified,
       },
     };
@@ -96,6 +110,7 @@ export class AuthService {
         id: user.id,
         email: user.email,
         role: user.role,
+        name: user.name,
         isEmailVerified: user.isEmailVerified,
       },
     };
@@ -112,6 +127,13 @@ export class AuthService {
     return {
       accessToken,
       refreshToken: newRefreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+        isEmailVerified: user.isEmailVerified,
+      },
     };
   }
 
@@ -141,6 +163,31 @@ export class AuthService {
     return {
       email: user.email,
       isEmailVerified: user.isEmailVerified,
+    };
+  }
+
+  async loginWithProvider(input: {
+    provider: AuthProviderType;
+    providerUserId: string;
+    email?: string;
+    name?: string;
+    emailVerified?: boolean;
+  }) {
+    const user = await this.providersService.linkOrCreateUserFromProvider(
+      input,
+    );
+
+    const tokens = await this.issueTokensForUser(user);
+
+    return {
+      ...tokens,
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+        isEmailVerified: user.isEmailVerified,
+      },
     };
   }
 }

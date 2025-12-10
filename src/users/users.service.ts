@@ -20,7 +20,10 @@ export class UserService {
     }
 
     async create(registerDto: RegisterDto): Promise<User> {
-        const user = this.userRepository.create(registerDto);
+        const user = this.userRepository.create({
+            ...registerDto,
+            isEmailVerified: registerDto.isEmailVerified ?? false,
+        });
         return await this.userRepository.save(user);
     }
 
