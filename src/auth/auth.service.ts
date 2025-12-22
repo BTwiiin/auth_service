@@ -30,6 +30,8 @@ export class AuthService {
       sub: user.id,
       email: user.email,
       role: user.role,
+      name: user.name,
+      isEmailVerified: user.isEmailVerified,
       tokenVersion: user.tokenVersion,
     };
   }
@@ -66,13 +68,6 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        name: user.name,
-        isEmailVerified: user.isEmailVerified,
-      },
     };
   }
 
@@ -106,13 +101,6 @@ export class AuthService {
     return {
       accessToken,
       refreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        name: user.name,
-        isEmailVerified: user.isEmailVerified,
-      },
     };
   }
 
@@ -127,13 +115,6 @@ export class AuthService {
     return {
       accessToken,
       refreshToken: newRefreshToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        role: user.role,
-        name: user.name,
-        isEmailVerified: user.isEmailVerified,
-      },
     };
   }
 

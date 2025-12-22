@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: auth_pass
       POSTGRES_DB: auth_db
     ports:
-      - '5432:5432'
+      # Expose Postgres on host port 5433 while keeping default internal port 5432
+      - '5433:5432'
     volumes:
       - db_data:/var/lib/postgresql/data
 
@@ -17,10 +18,10 @@ services:
       - db
     environment:
       DATABASE_URL: postgres://auth_user:auth_pass@db:5432/auth_db
-      APP_BASE_URL: http://localhost:3000
-      PORT: 3000
+      APP_BASE_URL: http://localhost:3001
+      PORT: 3001
     ports:
-      - '3000:3000'
+      - '3001:3001'
 
 volumes:
   db_data:
